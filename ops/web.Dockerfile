@@ -38,6 +38,9 @@ ENV SERVER_ROOT=/public
 ENV SERVER_PORT=80
 # SPA fallback for unknown paths. Filesystem path, not relative to root.
 ENV SERVER_FALLBACK_PAGE=/public/index.html
+# /palu must serve palu/index.html directly. Without this SWS answers 308 to /palu/,
+# which disagrees with the canonical URL and the sitemap.
+ENV SERVER_REDIRECT_TRAILING_SLASH=false
 ENV SERVER_COMPRESSION_STATIC=true
 ENV SERVER_COMPRESSION=true
 ENV SERVER_CACHE_CONTROL_HEADERS=true
