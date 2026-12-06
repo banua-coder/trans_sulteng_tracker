@@ -4,7 +4,9 @@ import tailwindcss from '@tailwindcss/vite'
 import { VitePWA } from 'vite-plugin-pwa'
 import { fileURLToPath, URL } from 'node:url'
 import { createRequire } from 'node:module'
-import { readFileSync } from 'node:fs'
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { CITY_SEO } from './src/seo/cities'
+import { renderCityHtml } from './src/seo/render'
 
 const PROXY_TARGET = process.env.VITE_PROXY_TARGET ?? 'http://localhost:8080'
 
@@ -30,6 +32,25 @@ function maplibreWorkerAssets(): Plugin {
           fileName: name,
           source: readFileSync(require.resolve(`maplibre-gl/dist/${name}`)),
         })
+      }
+    },
+  }
+}
+
+/** Emit dist/<city>/index.html so /palu and /donggala have their own head tags and
+ *  crawlable text without running JavaScript. static-web-server serves the real
+ *  file; every other path still falls back to the SPA shell. */
+function prerenderCities(): Plugin {
+  let outDir = 'dist'
+  return {
+    name: 'prerender-cities',
+    apply: 'build',
+    configResolved(c) { outDir = c.build.outDir },
+    closeBundle() {
+      const home = readFileSync(`${outDir}/index.html`, 'utf8')
+      for (const slug of Object.keys(CITY_SEO)) {
+        mkdirSync(`${outDir}/${slug}`, { recursive: true })
+        writeFileSync(`${outDir}/${slug}/index.html`, renderCityHtml(home, slug))
       }
     },
   }
@@ -62,6 +83,8 @@ export default defineConfig({
         ],
       },
       workbox: {
+        // Keep crawler files and API out of the SPA navigation fallback.
+        navigateFallbackDenylist: [/^\/api/, /^\/socket\.io/, /^\/robots\.txt$/, /^\/sitemap\.xml$/],
         globPatterns: ['**/*.{js,css,html,svg,woff2}'],
         runtimeCaching: [
           {
@@ -77,6 +100,7 @@ export default defineConfig({
       },
     }),
     maplibreWorkerAssets(),
+    prerenderCities(),
   ],
   resolve: {
     alias: {
