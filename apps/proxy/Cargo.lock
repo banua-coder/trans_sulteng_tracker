@@ -261,7 +261,7 @@ dependencies = [
 
 [[package]]
 name = "cektrans-proxy"
-version = "0.13.0"
+version = "0.12.1"
 dependencies = [
  "aes",
  "anyhow",
