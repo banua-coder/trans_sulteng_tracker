@@ -2,6 +2,23 @@
 
 All notable releases of cektrans are recorded here. Generated automatically by `release-finalize.yml`.
 
+## v0.13.0 — 2026-12-25
+
+### 🐛 Bug Fixes
+
+- fix(deps): patch all open npm and cargo advisories (7cb92b4)
+
+### 🧹 Chore
+
+- chore: align version to 0.13.0 for back-merge (develop was ahead) (ad67825)
+
+### 📌 Other
+
+- Merge pull request #186 from banua-coder/backmerge/main-to-develop-v0.12.1 (9fad7ee)
+- Merge pull request #192 from banua-coder/fix/security-2026-12 (9edd16e)
+
+
+
 ## v0.12.1 — 2026-12-06
 
 ### ✨ Features
